@@ -2,9 +2,9 @@ package com.tripnest.entity;
 
 public enum ActivityType {
     SIGHTSEEING,
-    DINING,
-    ACCOMMODATION,
     TRANSPORTATION,
+    ACCOMMODATION,
+    DINING,
     ADVENTURE,
     SHOPPING,
     OTHER

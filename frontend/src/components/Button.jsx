@@ -1,17 +1,15 @@
 export default function Button({ children, variant = 'primary', className = '', type = 'button', ...props }) {
-  const base = "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-60";
-
   const variants = {
-    primary: 'bg-gradient-to-r from-amber-500 to-teal-500 text-[#050A18] shadow-lg shadow-amber-500/30 hover:opacity-90 hover:scale-105',
-    secondary: 'bg-white/5 text-white border-white/10 hover:bg-white/10 backdrop-blur',
-    danger: 'bg-red-500/20 text-red-400 border-red-500/30 hover:bg-red-500/30',
-    ghost: 'text-white/40 hover:text-white hover:bg-white/5'
+    primary: 'bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-600 text-white shadow-lg shadow-blue-200/70 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-blue-200/80',
+    secondary: 'border border-slate-200 bg-white/80 text-slate-700 shadow-sm backdrop-blur hover:border-slate-300 hover:bg-white hover:-translate-y-0.5',
+    danger: 'border border-red-100 bg-red-50 text-red-700 hover:bg-red-100',
+    ghost: 'text-slate-600 hover:bg-slate-100/80'
   };
 
   return (
     <button
       type={type}
-      className={`${base} ${variants[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-60 ${variants[variant]} ${className}`}
       {...props}
     >
       {children}

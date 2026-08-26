@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams, Link } from 'react-router-dom'; // added Link
+import { useNavigate, useParams } from 'react-router-dom';
+import { Sparkles } from 'lucide-react';
 import { getErrorMessage } from '../api/client';
 import { tripApi } from '../api/tripService';
+import Card from '../components/Card';
 import LoadingSpinner from '../components/LoadingSpinner';
 import TripForm from '../components/TripForm';
-import { ArrowLeft } from 'lucide-react';
-
-// helper to safely format date
-const toInputDate = (d) => d? new Date(d).toISOString().slice(0,10) : '';
 
 export default function EditTrip() {
   const { id } = useParams();
@@ -16,35 +14,15 @@ export default function EditTrip() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
- useEffect(() => {
-  tripApi.get(id).then((data) => {
-    setTrip({
-     ...data,
-      start_date: toInputDate(data.startDate),
-      end_date: toInputDate(data.endDate),
-      travelers: data.travelers,
-      status: data.status?.toLowerCase(),
-    });
-  }).catch((err) => setError(getErrorMessage(err)));
- }, [id]);
+  useEffect(() => {
+    tripApi.get(id).then(setTrip).catch((err) => setError(getErrorMessage(err)));
+  }, [id]);
 
   const submit = async (payload) => {
     setSaving(true);
     setError('');
     try {
-      const updatedPayload = {
-        id: Number(id),
-        title: payload.title,
-        destination: payload.destination,
-        startDate: payload.start_date,
-        endDate: payload.end_date,
-        budget: Number(payload.budget),
-        travelers: Number(payload.travelers),
-        status: payload.status.toUpperCase(),
-        userId: 1 // Replace with actual logged in user id
-      };
-
-      const updated = await tripApi.update(id, updatedPayload);
+      const updated = await tripApi.update(id, payload);
       navigate(`/trips/${updated.id}`);
     } catch (err) {
       setError(getErrorMessage(err));
@@ -53,24 +31,23 @@ export default function EditTrip() {
     }
   };
 
-  if (!trip &&!error) return <LoadingSpinner label="Loading trip" />;
+  if (!trip && !error) return <LoadingSpinner label="Loading trip" />;
 
   return (
-    <div className="max-w-3xl space-y-6 p-6">
-      {/* Header */}
-      <div>
-        <Link to={`/trips/${id}`} className="inline-flex items-center gap-2 text-white/60 hover:text-white text-sm mb-2">
-          <ArrowLeft size={16} /> Back to Trip
-        </Link>
-        <h1 className="text-3xl font-bold text-white">Edit Trip</h1>
-        <p className="mt-1 text-sm text-white/60">Update core dates, destination, status, and budget.</p>
+    <div className="space-y-6">
+      <div className="overflow-hidden rounded-[2rem] border border-white/70 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-900 p-6 text-white shadow-soft md:p-8">
+        <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-3 py-1 text-xs font-medium uppercase tracking-[0.2em] text-blue-100 backdrop-blur">
+          <Sparkles className="h-3.5 w-3.5" />
+          Update trip
+        </div>
+        <h1 className="mt-4 text-3xl font-bold md:text-5xl">Refine destination, dates, and budget.</h1>
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300 md:text-base">Keep trip details precise and aligned with the itinerary and expense flow.</p>
       </div>
 
-      {/* Dark Glass Card instead of white Card */}
-      <div className="bg-[#0A1A3A]/50 backdrop-blur-xl border border-white/10 rounded-2xl p-8">
-        {error && <p className="mb-4 rounded-lg bg-red-500/20 px-3 py-2 text-sm text-red-300 border border-red-500/30">{error}</p>}
+      <Card className="max-w-4xl">
+        {error && <p className="mb-4 rounded-2xl bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
         {trip && <TripForm initialValue={trip} onSubmit={submit} saving={saving} />}
-      </div>
+      </Card>
     </div>
   );
 }

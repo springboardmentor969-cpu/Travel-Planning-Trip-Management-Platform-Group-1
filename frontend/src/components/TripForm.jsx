@@ -1,123 +1,61 @@
 import { Save } from 'lucide-react';
 import Button from './Button';
 import FormInput from './FormInput';
-import { defaultUserId } from '../utils';
+import { useAuth } from '../contexts/AuthContext';
 
 const emptyTrip = {
   title: '',
   destination: '',
-  start_date: '',
-  end_date: '',
-  travelers: 1,
+  startDate: '',
+  endDate: '',
   budget: '',
-  status: 'planned',
-  user_id: defaultUserId
+  status: 'PLANNED',
 };
 
-// Dark theme classes
-const inputClass = "w-full bg-white/5 border-white/10 rounded-xl px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-amber-500/50 [color-scheme:dark]";
-const labelClass = "block text-sm font-semibold text-white/80 mb-2";
-
 export default function TripForm({ initialValue, onSubmit, saving }) {
-  const trip = { 
-    ...emptyTrip, 
-    ...initialValue,
-    start_date: initialValue?.start_date || initialValue?.startDate || '',
-    end_date: initialValue?.end_date || initialValue?.endDate || '',
-    travelers: initialValue?.travelers || 1,
-    status: initialValue?.status?.toLowerCase() || 'planned',
-    user_id: initialValue?.user_id || initialValue?.userId || defaultUserId,
-  };
+  const trip = { ...emptyTrip, ...initialValue };
+  const { user } = useAuth();
 
   const handleSubmit = (event) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    
-    const payload = {
+    onSubmit({
       title: formData.get('title'),
       destination: formData.get('destination'),
-      start_date: formData.get('start_date'),
-      end_date: formData.get('end_date'),
-      travelers: Number(formData.get('travelers')),
+      startDate: formData.get('startDate'),
+      endDate: formData.get('endDate'),
       budget: Number(formData.get('budget')),
-      status: formData.get('status'),
-    };
-
-    payload.user_id = Number(formData.get('user_id') || trip.user_id || defaultUserId);
-    onSubmit(payload);
+      status: String(formData.get('status')).toUpperCase(),
+      // Kept for compatibility with existing backend deployments; the API ignores it for ownership.
+      userId: trip.userId || user?.id,
+    });
   };
 
   return (
-    <form onSubmit={handleSubmit} className="grid gap-6 md:grid-cols-2">
-      {/* Title */}
-      <div>
-        <label className={labelClass}>Trip Title</label>
-        <input name="title" defaultValue={trip.title} required className={inputClass} placeholder="Goa Vacation" />
-      </div>
-
-      {/* Destination */}
-      <div>
-        <label className={labelClass}>Destination</label>
-        <input name="destination" defaultValue={trip.destination} required className={inputClass} placeholder="Goa, India" />
-      </div>
-
-      {/* Start date */}
-      <div>
-        <label className={labelClass}>Start Date</label>
-        <input name="start_date" type="date" defaultValue={trip.start_date} required className={inputClass} />
-      </div>
-
-      {/* End date */}
-      <div>
-        <label className={labelClass}>End Date</label>
-        <input name="end_date" type="date" defaultValue={trip.end_date} required className={inputClass} />
-      </div>
-
-      {/* Travelers */}
-      <div>
-        <label className={labelClass}>Travelers</label>
-        <input name="travelers" type="number" min="1" defaultValue={trip.travelers} required className={inputClass} />
-      </div>
-
-      {/* Budget */}
-      <div>
-        <label className={labelClass}>Budget ₹</label>
-        <input name="budget" type="number" step="0.01" min="0" defaultValue={trip.budget} required className={inputClass} placeholder="25000" />
-      </div>
-      
-      {/* User ID - only for new trip */}
-      {!initialValue?.id && (
-        <div>
-          <label className={labelClass}>User ID</label>
-          <input name="user_id" type="number" min="1" defaultValue={trip.user_id} required className={inputClass} />
-        </div>
-      )}
-
-      {/* Status */}
-      <div className="md:col-span-2">
-        <label className="block text-sm font-semibold text-white/80 mb-2">Status</label>
+    <form onSubmit={handleSubmit} className="grid gap-4 md:grid-cols-2">
+      <FormInput label="Title" name="title" defaultValue={trip.title} required />
+      <FormInput label="Destination" name="destination" defaultValue={trip.destination} required />
+      <FormInput label="Start date" name="startDate" type="date" defaultValue={trip.startDate} required />
+      <FormInput label="End date" name="endDate" type="date" defaultValue={trip.endDate} required />
+      <FormInput label="Budget" name="budget" type="number" step="0.01" min="0" defaultValue={trip.budget} required />
+      <label className="block md:col-span-2">
+        <span className="mb-1 block text-sm font-medium text-slate-700">Status</span>
         <select
           name="status"
           defaultValue={trip.status}
-          className={inputClass}
+          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
         >
-          <option value="planned">Planned</option>
-          <option value="active">Active</option>
-          <option value="completed">Completed</option>
-          <option value="cancelled">Cancelled</option>
+          <option value="PLANNED">Planned</option>
+          <option value="ACTIVE">Active</option>
+          <option value="COMPLETED">Completed</option>
+          <option value="CANCELLED">Cancelled</option>
         </select>
-      </div>
-
-      {/* Submit Button */}
-      <div className="md:col-span-2 pt-2">
-        <button 
-          type="submit" 
-          disabled={saving}
-          className="flex items-center gap-2 bg-gradient-to-r from-amber-500 to-teal-500 text-[#050A18] px-8 py-3.5 rounded-2xl font-bold shadow-2xl shadow-amber-500/30 hover:scale-105 hover:shadow-amber-500/50 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
-        >
+      </label>
+      <div className="md:col-span-2">
+        <Button type="submit" disabled={saving}>
           <Save className="h-4 w-4" />
           {saving ? 'Saving...' : 'Save trip'}
-        </button>
+        </Button>
       </div>
     </form>
   );

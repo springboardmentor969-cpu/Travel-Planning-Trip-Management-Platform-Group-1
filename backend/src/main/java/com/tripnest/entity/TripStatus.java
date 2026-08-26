@@ -1,6 +1,7 @@
 package com.tripnest.entity;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
+import java.util.Locale;
 
 public enum TripStatus {
     PLANNED,
@@ -8,9 +9,15 @@ public enum TripStatus {
     COMPLETED,
     CANCELLED;
 
-    // This lets frontend send "planned" and we convert to PLANNED
     @JsonCreator
-    public static TripStatus from(String value) {
-        return TripStatus.valueOf(value.toUpperCase());
+    public static TripStatus fromValue(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        try {
+            return valueOf(value.trim().replace(' ', '_').toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException ex) {
+            throw new IllegalArgumentException("Status must be Planned, Active, Completed, or Cancelled");
+        }
     }
 }

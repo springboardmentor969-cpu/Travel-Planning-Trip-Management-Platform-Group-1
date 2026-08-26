@@ -1,29 +1,19 @@
 package com.tripnest.dto;
 
+import com.tripnest.entity.ActivityType;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import com.tripnest.entity.ActivityType;
 import java.time.LocalTime;
-
 
 public record ItineraryDto(
         Long id,
-
-        @NotNull(message = "Day number is required")
-        Integer dayNumber,
-
-        @NotNull(message = "Activity type is required")
+        @NotNull @Min(1) Integer dayNumber,
+        @NotBlank @Size(max = 140) String title,
+        @Size(max = 1000) String description,
         ActivityType activityType,
-
-        @Size(max = 140, message = "Title must be less than 140 characters")
-        @NotNull(message = "Title is required")
-        String title,
-
-        @Size(max = 1000, message = "Description must be less than 1000 characters")
-        String description,
-
-        String location,
-        LocalTime time,
+        LocalTime activityTime,
         Long tripId
 ) {
 }

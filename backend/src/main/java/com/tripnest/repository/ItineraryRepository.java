@@ -1,7 +1,6 @@
 package com.tripnest.repository;
 
 import com.tripnest.entity.Itinerary;
-
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 

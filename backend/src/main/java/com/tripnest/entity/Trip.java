@@ -40,9 +40,6 @@ public class Trip {
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal budget;
 
-    @Column(nullable = false) // <-- ADD THIS
-    private Integer travelers = 1; // <-- ADD THIS
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 24)
     private TripStatus status = TripStatus.PLANNED;
@@ -57,37 +54,94 @@ public class Trip {
     @OneToMany(mappedBy = "trip", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Expense> expenses = new ArrayList<>();
 
-    // Getters and Setters
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    @OneToMany(mappedBy = "trip", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<TripMember> members = new ArrayList<>();
 
-    public String getTitle() { return title; }
-    public void setTitle(String title) { this.title = title; }
+    @OneToMany(mappedBy = "trip", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<TripDocument> documents = new ArrayList<>();
 
-    public String getDestination() { return destination; }
-    public void setDestination(String destination) { this.destination = destination; }
+    public Long getId() {
+        return id;
+    }
 
-    public LocalDate getStartDate() { return startDate; }
-    public void setStartDate(LocalDate startDate) { this.startDate = startDate; }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-    public LocalDate getEndDate() { return endDate; }
-    public void setEndDate(LocalDate endDate) { this.endDate = endDate; }
+    public String getTitle() {
+        return title;
+    }
 
-    public BigDecimal getBudget() { return budget; }
-    public void setBudget(BigDecimal budget) { this.budget = budget; }
+    public void setTitle(String title) {
+        this.title = title;
+    }
 
-    public Integer getTravelers() { return travelers; } // <-- ADD THIS
-    public void setTravelers(Integer travelers) { this.travelers = travelers; } // <-- ADD THIS
+    public String getDestination() {
+        return destination;
+    }
 
-    public TripStatus getStatus() { return status; }
-    public void setStatus(TripStatus status) { this.status = status; }
+    public void setDestination(String destination) {
+        this.destination = destination;
+    }
 
-    public User getUser() { return user; }
-    public void setUser(User user) { this.user = user; }
+    public LocalDate getStartDate() {
+        return startDate;
+    }
 
-    public List<Itinerary> getItineraries() { return itineraries; }
-    public void setItineraries(List<Itinerary> itineraries) { this.itineraries = itineraries; }
+    public void setStartDate(LocalDate startDate) {
+        this.startDate = startDate;
+    }
 
-    public List<Expense> getExpenses() { return expenses; }
-    public void setExpenses(List<Expense> expenses) { this.expenses = expenses; }
+    public LocalDate getEndDate() {
+        return endDate;
+    }
+
+    public void setEndDate(LocalDate endDate) {
+        this.endDate = endDate;
+    }
+
+    public BigDecimal getBudget() {
+        return budget;
+    }
+
+    public void setBudget(BigDecimal budget) {
+        this.budget = budget;
+    }
+
+    public TripStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(TripStatus status) {
+        this.status = status;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
+
+    public List<Itinerary> getItineraries() {
+        return itineraries;
+    }
+
+    public void setItineraries(List<Itinerary> itineraries) {
+        this.itineraries = itineraries;
+    }
+
+    public List<Expense> getExpenses() {
+        return expenses;
+    }
+
+    public void setExpenses(List<Expense> expenses) {
+        this.expenses = expenses;
+    }
+
+    public List<TripMember> getMembers() { return members; }
+    public void setMembers(List<TripMember> members) { this.members = members; }
+    public List<TripDocument> getDocuments() { return documents; }
+    public void setDocuments(List<TripDocument> documents) { this.documents = documents; }
 }

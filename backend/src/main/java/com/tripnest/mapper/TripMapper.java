@@ -15,7 +15,6 @@ public final class TripMapper {
                 trip.getStartDate(),
                 trip.getEndDate(),
                 trip.getBudget(),
-                trip.getTravelers(), // <-- ADD THIS
                 trip.getStatus(),
                 trip.getUser().getId(),
                 trip.getUser().getName()
@@ -28,7 +27,6 @@ public final class TripMapper {
         trip.setStartDate(dto.startDate());
         trip.setEndDate(dto.endDate());
         trip.setBudget(dto.budget());
-        trip.setTravelers(dto.travelers()); // <-- ADD THIS
         trip.setStatus(dto.status());
     }
 }

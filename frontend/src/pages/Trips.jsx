@@ -1,153 +1,96 @@
-import { useEffect, useState } from "react";
-import { Plus, MapPin, Calendar, Wallet, Eye, Trash2, Pencil, Users, Share2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Edit, Eye, Filter, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { getErrorMessage } from '../api/client';
+import { tripApi } from '../api/tripService';
+import Button from '../components/Button';
+import Card from '../components/Card';
+import LoadingSpinner from '../components/LoadingSpinner';
+import Table from '../components/Table';
+import { currency, dateLabel } from '../utils';
 
 export default function Trips() {
-  const [trips, setTrips] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState("ALL");
-  const navigate = useNavigate();
+  const [trips, setTrips] = useState(null);
+  const [error, setError] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
 
-  const formatDate = (date) => new Date(date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
-
-  const getStatus = (startDate) => {
-    const today = new Date();
-    const start = new Date(startDate);
-    return start > today ? "UPCOMING" : "COMPLETED";
-  }
+  const load = () => tripApi.list().then(setTrips).catch((err) => setError(getErrorMessage(err)));
 
   useEffect(() => {
-    fetch("http://localhost:8080/api/trips", {
-      headers: { "Authorization": "Bearer " + localStorage.getItem("token") }
-    })
-      .then(res => res.json())
-      .then(data => {
-        setTrips(Array.isArray(data) ? data : data.data || data.trips || []);
-        setLoading(false);
-      })
-      .catch(err => {
-        console.error("Error:", err);
-        setLoading(false);
-      });
+    load();
   }, []);
 
-  const handleDelete = async (id) => {
-    if(!confirm("Delete this trip? This cannot be undone.")) return;
-    await fetch(`http://localhost:8080/api/trips/${id}`, { 
-      method: "DELETE",
-      headers: { "Authorization": "Bearer " + localStorage.getItem("token") }
-    });
-    setTrips(trips.filter(t => t.id !== id));
-  }
+  const remove = async (id) => {
+    if (!confirm('Delete this trip?')) return;
+    await tripApi.remove(id);
+    load();
+  };
 
-  const handleShare = (id) => {
-    const link = `${window.location.origin}/trips/${id}`;
-    navigator.clipboard.writeText(link);
-    alert("Trip link copied to clipboard!");
-  }
+  const visibleTrips = useMemo(
+    () => (trips || []).filter((trip) => statusFilter === 'ALL' || trip.status === statusFilter),
+    [trips, statusFilter]
+  );
 
-  const filteredTrips = trips.filter(trip => {
-    if(filter === "ALL") return true;
-    return getStatus(trip.startDate) === filter;
-  })
+  const statusStyle = {
+    PLANNED: 'bg-blue-50 text-blue-700 ring-blue-100',
+    ACTIVE: 'bg-emerald-50 text-emerald-700 ring-emerald-100',
+    COMPLETED: 'bg-violet-50 text-violet-700 ring-violet-100',
+    CANCELLED: 'bg-rose-50 text-rose-700 ring-rose-100'
+  };
 
-  if (loading) return <p className="p-6 text-white/70">Loading trips...</p>;
+  const columns = [
+    { key: 'title', header: 'Trip' },
+    { key: 'destination', header: 'Destination' },
+    { key: 'dates', header: 'Dates', render: (trip) => `${dateLabel(trip.startDate)} - ${dateLabel(trip.endDate)}` },
+    { key: 'budget', header: 'Budget', render: (trip) => currency(trip.budget) },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (trip) => <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ring-1 ${statusStyle[trip.status] || 'bg-slate-100 text-slate-700 ring-slate-200'}`}>{trip.status.charAt(0) + trip.status.slice(1).toLowerCase()}</span>
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      render: (trip) => (
+        <div className="flex gap-2">
+          <Link to={`/trips/${trip.id}`} className="rounded-full border border-slate-200 p-2.5 text-slate-500 transition hover:bg-slate-50 hover:text-slate-900" title="View"><Eye className="h-4 w-4" /></Link>
+          <Link to={`/trips/${trip.id}/edit`} className="rounded-full border border-slate-200 p-2.5 text-slate-500 transition hover:bg-slate-50 hover:text-slate-900" title="Edit"><Edit className="h-4 w-4" /></Link>
+          <button onClick={() => remove(trip.id)} className="rounded-full border border-red-100 p-2.5 text-red-600 transition hover:bg-red-50" title="Delete"><Trash2 className="h-4 w-4" /></button>
+        </div>
+      )
+    }
+  ];
 
   return (
-    <div className="p-6 space-y-6">
-      {/* Header */}
-      <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold text-white">My Trips</h1>
-        <button 
-          onClick={() => navigate("/trips/new")} 
-          className="flex items-center gap-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white px-5 py-2.5 rounded-xl font-bold shadow-lg shadow-purple-500/30 hover:scale-105 transition-all duration-300"
-        >
-          <Plus size={18} /> Plan a New Trip
-        </button>
-      </div>
-
-      {/* Filter Tabs - Bright Blue Active */}
-      <div className="flex gap-3">
-        {["ALL", "UPCOMING", "COMPLETED"].map(tab => (
-          <button 
-            key={tab}
-            onClick={() => setFilter(tab)}
-            className={`px-5 py-2 rounded-lg text-sm font-bold uppercase tracking-wider transition ${
-              filter === tab 
-              ? "bg-[#00BFFF] text-white"  // bright blue from screenshot
-              : "bg-black/30 text-white/70 hover:text-white"
-            }`}
-          >
-            {tab}
-          </button>
-        ))}
-      </div>
-
-      {/* Trip Cards Grid - Dark Glass */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {filteredTrips.map(trip => (
-          <div key={trip.id} className="bg-[#0A1A3A]/50 backdrop-blur-xl border-white/10 rounded-2xl p-6">
-            
-            {/* Status Badge - White Pill */}
-            <div className="flex justify-center mb-4">
-              <span className="text-xs px-5 py-1.5 rounded-full font-bold bg-white text-slate-700">
-                {getStatus(trip.startDate)}
-              </span>
+    <div className="space-y-6">
+      <div className="overflow-hidden rounded-[2rem] border border-white/70 bg-white/70 p-6 shadow-soft backdrop-blur-xl md:p-8">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">
+              <Sparkles className="h-3.5 w-3.5" />
+              Trip library
             </div>
-              
-              {/* Trip Info - Colored Icons */}
-              <div className="space-y-3 text-sm mb-5">
-                <div className="flex items-center gap-3">
-                  <MapPin size={18} className="text-cyan-400"/> 
-                  <span className="text-white/90 font-medium">{trip.destination}</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Calendar size={18} className="text-red-400"/> 
-                  <span className="text-white/90 font-medium">{formatDate(trip.startDate)} to {formatDate(trip.endDate)}</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Users size={18} className="text-purple-400"/> 
-                  <span className="text-white/90 font-medium">{trip.travelers || 1} Travelers</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Wallet size={18} className="text-green-400"/> 
-                  <span className="text-white/90 font-medium">Budget: ₹{trip.budget?.toLocaleString('en-IN')}</span>
-                </div>
-              </div>
-
-              {/* Divider */}
-              <hr className="border-white/10 mb-4" />
-
-              {/* Actions - Exact colors from screenshot */}
-              <div className="flex justify-between items-center">
-                <button 
-                  onClick={() => navigate(`/trips/${trip.id}`)}
-                  className="flex items-center gap-1.5 text-cyan-400 hover:text-cyan-300 text-sm font-bold"
-                >
-                  <Eye size={16}/> View
-                </button>
-                <button 
-                  onClick={() => navigate(`/trips/${trip.id}/edit`)}
-                  className="flex items-center gap-1.5 text-orange-400 hover:text-orange-300 text-sm font-bold"
-                >
-                  <Pencil size={16}/> Edit
-                </button>
-                <button 
-                  onClick={() => handleShare(trip.id)}
-                  className="flex items-center gap-1.5 text-white hover:text-white/80 text-sm font-bold"
-                >
-                  <Share2 size={16}/> Share
-                </button>
-                <button 
-                  onClick={() => handleDelete(trip.id)}
-                  className="flex items-center gap-1.5 text-red-400 hover:text-red-300 text-sm font-bold"
-                >
-                  <Trash2 size={16}/> Delete
-                </button>
-              </div>
-            </div>
-          ))}
+            <h1 className="mt-4 text-3xl font-bold text-slate-950 md:text-4xl">All trips in one organized view.</h1>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-500 md:text-base">Review destinations, dates, budgets, and actions without digging through screens.</p>
+          </div>
+          <Link to="/trips/new"><Button><Plus className="h-4 w-4" />New trip</Button></Link>
         </div>
+      </div>
+
+      {error && <Card><p className="text-sm text-red-600">{error}</p></Card>}
+      {!trips ? <LoadingSpinner label="Loading trips" /> : <>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+          {['ALL', 'PLANNED', 'ACTIVE', 'COMPLETED', 'CANCELLED'].map((status) => {
+            const count = status === 'ALL' ? trips.length : trips.filter((trip) => trip.status === status).length;
+            const label = status === 'ALL' ? 'All trips' : status.charAt(0) + status.slice(1).toLowerCase();
+            return <button key={status} onClick={() => setStatusFilter(status)} className={`rounded-2xl border p-4 text-left transition ${statusFilter === status ? 'border-blue-500 bg-blue-600 text-white shadow-lg shadow-blue-200/70' : 'border-white/70 bg-white/80 text-slate-700 shadow-soft hover:border-blue-200'}`}><p className="text-xs font-semibold uppercase tracking-[.14em] opacity-70">{label}</p><p className="mt-1 text-2xl font-bold">{count}</p></button>;
+          })}
+        </div>
+        <Card className="overflow-hidden p-0">
+          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3 text-sm text-slate-500"><span className="inline-flex items-center gap-2"><Filter className="h-4 w-4" />{statusFilter === 'ALL' ? 'Showing all trips' : `Showing ${statusFilter.toLowerCase()} trips`}</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm text-slate-700 outline-none focus:border-blue-500"><option value="ALL">All statuses</option><option value="PLANNED">Planned</option><option value="ACTIVE">Active</option><option value="COMPLETED">Completed</option><option value="CANCELLED">Cancelled</option></select></div>
+          <Table columns={columns} rows={visibleTrips} emptyMessage={`No ${statusFilter === 'ALL' ? '' : statusFilter.toLowerCase()} trips found`} />
+        </Card>
+      </>}
     </div>
   );
 }

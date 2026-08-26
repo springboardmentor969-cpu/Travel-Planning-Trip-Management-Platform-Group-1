@@ -1,47 +1,39 @@
-import { CalendarDays, LayoutDashboard, ReceiptText, Compass, Plane } from 'lucide-react';
+import { BarChart3, CalendarDays, Globe2, LayoutDashboard, ReceiptText, UserCircle2 } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 
 const links = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/trips', label: 'Trips', icon: CalendarDays, end: true }, // <-- add end: true
-  { to: '/trips/new', label: 'Create Trip', icon: ReceiptText, end: true },
-  { to: '/destinations', label: 'Destinations', icon: Compass, end: true }
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/trips', label: 'Trips', icon: CalendarDays },
+  { to: '/destinations', label: 'Destinations', icon: Globe2 },
+  { to: '/analytics', label: 'Analytics', icon: BarChart3 },
+  { to: '/trips/new', label: 'Create Trip', icon: ReceiptText },
+  { to: '/profile', label: 'Profile', icon: UserCircle2 }
 ];
 
 export default function Sidebar() {
   return (
-    <aside className="w-64 border-r border-white/10 px-5 py-6 min-h-screen bg-gradient-to-b from-brand-light via-brand to-brand-light">
-      
-      {/* Logo - TripNest Colors */}
-      <div className="mb-10 px-2">
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-10 h-10 rounded-2xl bg-logo-gradient-br flex items-center justify-center">
-            <Plane className="h-6 w-6 text-brand" strokeWidth={2.5} />
-          </div>
-          <h1 className="font-heading text-2xl font-bold bg-logo-gradient bg-clip-text text-transparent">
-            TripNest
-          </h1>
-        </div>
-        <p className="text-blue-400 text-sm font-body">Plan. Explore. Remember.</p>
+    <aside className="border-r border-white/70 bg-white/70 px-3 py-5 backdrop-blur-xl lg:min-h-[calc(100vh-4.5rem)]">
+      <div className="mb-4 rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-blue-900 p-4 text-white shadow-soft">
+        <p className="text-xs uppercase tracking-[0.18em] text-blue-200/90">Workspace</p>
+        <h2 className="mt-2 text-lg font-semibold">Plan, budget, and track every trip</h2>
+        <p className="mt-1 text-sm text-slate-300">Keep all travel data in one place.</p>
       </div>
 
-      {/* Nav Links */}
-      <nav className="space-y-2">
-        {links.map(({ to, label, icon: Icon, end }) => (
+      <nav className="flex gap-2 overflow-x-auto lg:block lg:space-y-2">
+        {links.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
-            end={end} // <-- this fixes it
             className={({ isActive }) =>
-              `font-body flex items-center gap-4 rounded-2xl px-5 py-3.5 text-[15px] font-semibold transition-all duration-300 ${
-                isActive 
-              ? 'bg-logo-gradient text-brand shadow-logo-glow' 
-                : 'text-white/80 hover:bg-white/5 hover:text-white hover:translate-x-1'
+              `flex min-w-fit items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition ${
+                isActive
+                  ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-200/70'
+                  : 'text-slate-600 hover:bg-white hover:text-slate-950'
               }`
             }
           >
-            <Icon className="h-5 w-5" />
-            <span>{label}</span>
+            <Icon className="h-4 w-4" />
+            {label}
           </NavLink>
         ))}
       </nav>
